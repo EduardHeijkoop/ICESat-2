@@ -11,11 +11,12 @@ class ICESat2Config:
     #GENERAL_PATHS
     tmp_dir: str
     project_dir: str
-    osm_shp_file: str
+    mask_file: str
     #ICESAT2_OPTIONS
     N_threads: int
     landmask_flag: bool
-    landmask_shp_buffer: float
+    mask_file_buffer: float
+    mask_file_extents_pad: float
     t_start: str
     t_end: str
     N_split_years: int
@@ -35,11 +36,12 @@ def get_icesat2_config(config):
         #GENERAL_PATHS
         tmp_dir = add_home(config.get('GENERAL_PATHS','tmp_dir',fallback='')),
         project_dir = add_home(config.get('GENERAL_PATHS','project_dir',fallback='')),
-        osm_shp_file = add_home(config.get('GENERAL_PATHS','osm_shp_file',fallback='')),
+        mask_file = add_home(config.get('GENERAL_PATHS','mask_file',fallback='')),
         #ICESAT2_OPTIONS
         N_threads = config.getint('ICESAT2_OPTIONS','N_threads',fallback=1),
         landmask_flag = config.getboolean('ICESAT2_OPTIONS','landmask_flag',fallback=True),
-        landmask_shp_buffer = config.getfloat('ICESAT2_OPTIONS','landmask_shp_buffer',fallback=0.01),
+        mask_file_buffer = config.getfloat('ICESAT2_OPTIONS','mask_file_buffer',fallback=0),
+        mask_file_extents_pad = config.getfloat('ICESAT2_OPTIONS','mask_file_extents_pad',fallback=0.01),
         t_start = replace_empty(config.get('ICESAT2_OPTIONS','t_start',fallback=''),fallback='2018-09-01'),
         t_end = replace_empty(config.get('ICESAT2_OPTIONS','t_end',fallback=''),fallback=datetime.datetime.now().strftime('%Y-%m-%d')),
         N_split_years = config.getint('ICESAT2_OPTIONS','N_split_years',fallback=1),

@@ -35,7 +35,7 @@ def main(argv):
     print(f'Consolidated {len(file_list)} granules into {output_parquet}') if verbose else None
     if config.landmask_flag == True:
         keep = 'outside' if surface_type == 'ocean' else 'inside'
-        output_parquet_masked = DuckDBMask(icesat2_configuration).mask(input_parquet_file=output_parquet,mask_file=config.osm_shp_file,keep=keep,verbose=verbose)
+        output_parquet_masked = DuckDBMask(icesat2_configuration).mask(input_parquet_file=output_parquet,mask_file=config.mask_file,bbox=bbox,keep=keep,verbose=verbose)
         print(f'Masked file: {output_parquet_masked}') if verbose else None
 
     '''

@@ -63,11 +63,12 @@ The scripts in this repository depend on a number of other files & variables tha
 General Paths & Constants
 - `earthdata_username` : Enter your NASA EarthData username here.
 - `project_dir` : Directory where output will go. Each new run will create its own subdirectory as defined by the `output_prefix` flag.
-- `osm_shp_file` : OpenStreetMap's land polygons are used to define the boundary between land and water. Click [here](https://osmdata.openstreetmap.de/download/land-polygons-complete-4326.zip) to download the zip file. Extract this and point to the `land_polygons.shp` file.
+- `mask_file` : Mask file if landmask is applied. OpenStreetMap's land polygons are a good one. Click [here](https://osmdata.openstreetmap.de/download/land-polygons-complete-4326.zip) to download the zip file. Extract this and point to the `land_polygons.shp` file.
 
 ICESat-2
 - `N_threads` : How many threads to use for masking (and later on sampling).
 - `landmask_flag` : Toggle to do masking or not.
+- `mask_file_buffer` : Buffer for mask file, positive is outward, negative is inward.
 - `N_split_years` : How many years to split request into. This allows for splitting of the job on the NSIDC's end.
 
 ATL03

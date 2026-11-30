@@ -14,6 +14,18 @@ def add_home(file_path):
         file_path = os.path.join(*[home_dir,'/'.join(file_path.split('/')[1:])])
     return file_path
 
+def lonlat2epsg(lon,lat):
+    '''
+    Finds the EPSG code for a given lon/lat coordinate.
+    '''
+    if lat >= 0:
+        NS_code = '6'
+    elif lat < 0:
+        NS_code = '7'
+    EW_code = f'{int(np.floor(lon/6.0))+31:02d}'
+    epsg_code = f'32{NS_code}{EW_code}'
+    return epsg_code
+
 def get_extent(gt,cols,rows):
     '''
     Return list of corner coordinates from a geotransform
