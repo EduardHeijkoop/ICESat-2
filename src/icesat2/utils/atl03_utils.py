@@ -26,7 +26,8 @@ class ATL03Analyzer:
         beam_list = ['gt1r','gt1l','gt2r','gt2l','gt3r','gt3l']
         with h5py.File(granule_path,'r') as f:
             main_dir = os.path.join(*[self.config.project_dir,output_prefix,f'{output_prefix}_ATL03_{surface_type.capitalize()}.parquet'])
-            date = datetime.datetime.strptime(os.path.basename(granule_path).split('_')[1],'%Y%m%d%H%M%S').strftime('%Y-%m-%d')
+            granule_stem = os.path.splitext(os.path.basename(granule_path))[0]
+            date = datetime.datetime.strptime(granule_stem.split('_')[1],'%Y%m%d%H%M%S').strftime('%Y-%m-%d')
             date_dir = os.path.join(*[main_dir,f'date={date}'])
             for beam in beam_list:
                 if f'{beam}/heights/h_ph' not in f:
@@ -41,7 +42,8 @@ class ATL03Analyzer:
                 beam_table = self._read_beam(f,beam,conf=self.config.photon_confidence,high_quality=self.config.high_quality_flag,surface_type=surface_type)
                 if beam_table is None:
                     continue
-                output_file = os.path.basename(granule_path).replace(f'_subsetted_{beam}.h5',f'_{beam}.parquet')
+                stem = granule_stem.removesuffix(f'_{beam}').removesuffix('_subsetted')
+                output_file = f'{stem}_{beam}.parquet'
                 full_output_file = os.path.join(*[beam_dir,output_file])
                 tmp_output_file = os.path.join(*[beam_dir,f'.{output_file}.tmp'])
                 #write to temporary file first, because if that fails or breaks, full parquet can still be read

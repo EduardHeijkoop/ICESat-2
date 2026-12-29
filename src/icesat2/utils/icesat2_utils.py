@@ -1,7 +1,7 @@
 import harmony
 import configparser
 import os
-import glob
+from pathlib import Path
 import datetime
 import getpass
 import warnings
@@ -23,15 +23,27 @@ class ICESat2Downloader:
         Uses NASA's Harmony API to subset and download ICESat-2 granules
         Jobs are submitted per time group (e.g. 2 years) and per beam, because the variable subsetting for the whole granule (x6) is too long for the GET request
         '''
-        project_dir = self.config.project_dir
-        output_dir = os.path.join(project_dir,output_prefix)
-        os.makedirs(output_dir,exist_ok=True)
+        output_dir = Path(self.config.project_dir) / output_prefix
+        output_dir.mkdir(parents=True, exist_ok=True)
         beam_list = ['gt1r','gt1l','gt2r','gt2l','gt3r','gt3l']
-        N_already_present = np.sum([len(glob.glob(os.path.join(*[output_dir,f'{product}_Data',beam,'*.h5']))) for beam in beam_list])
-        if N_already_present > 0:
-            input_val = input(f'Found {N_already_present} {product} granules. Use these? y/n?\n').lower()
-            if input_val == 'y':
-                return sorted(glob.glob(os.path.join(*[output_dir,f'{product}_Data','**','*.h5'])))
+        data_dir = output_dir / f'{product}_Data'
+        pattern = f'{product}_*.h5'
+        existing = [
+            str(path)
+            for beam in beam_list
+            for path in (data_dir / beam).glob(pattern)
+            if path.is_file()
+        ]
+        if not existing:
+            # Older downloads stored whole granules directly in the output directory.
+            existing = [str(path) for path in output_dir.glob(pattern) if path.is_file()]
+        while existing:
+            answer = input(f'Found {len(existing)} {product} granules. Use these? y/n?\n').strip().lower()
+            if answer in ('y', 'yes'):
+                return sorted(existing)
+            if answer in ('n', 'no'):
+                break
+
         pw = getpass.getpass('Enter your NASA EarthData password:')
         client = harmony.Client(auth=(self.config.earthdata_username,pw))
         cmr_id = self._version_to_cmr(product,self.config.version)
@@ -45,7 +57,7 @@ class ICESat2Downloader:
         full_file_list = []
         for t_start,t_end in zip(t_start_arr,t_end_arr):
             for beam in beam_list:
-                beam_dir = os.path.join(*[output_dir,f'{product}_Data',beam])
+                beam_dir = str(data_dir / beam)
                 os.makedirs(beam_dir,exist_ok=True)
                 var_list = self._get_variables(product,capabilities,beam)
                 download_request = harmony.Request(
@@ -71,7 +83,7 @@ class ICESat2Downloader:
                 job_summary = client.result_json(job)
                 self._print_results(job_summary)
             beam = jobs_beam_dict[job]['beam']
-            beam_dir = os.path.join(*[output_dir,f'{product}_Data',beam])
+            beam_dir = str(data_dir / beam)
             with contextlib.redirect_stdout(io.StringIO()):
                 futures = client.download_all(job, directory=beam_dir, overwrite=True)
                 file_list = [f.result() for f in futures]  #Get filepaths, the .result() method also blocks further code until download is complete
@@ -115,7 +127,7 @@ class ICESat2Downloader:
         new_file_list = []
         for f in file_list:
             new_name = os.path.join(os.path.dirname(f),f'{product}_{os.path.basename(f).split(f"{product}_")[1].replace(".h5",f"_{beam}.h5")}')
-            os.rename(f,new_name)
+            os.replace(f,new_name)
             new_file_list.append(new_name)
         new_file_list.sort()
         return new_file_list
